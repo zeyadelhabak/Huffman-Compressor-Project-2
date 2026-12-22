@@ -14,7 +14,7 @@ void buildFrequencyTable(
 }
 void swap(HuffmanNode** a, HuffmanNode** b) {
     HuffmanNode* temp = *a;
-    *a = *b;
+    *a = *b;s
     *b = temp;
 }
 static int less(
