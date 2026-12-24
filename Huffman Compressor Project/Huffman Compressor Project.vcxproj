@@ -139,6 +139,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="compression.c" />
     <ClCompile Include="file_handler.c" />
     <ClCompile Include="huffman.c" />
     <ClCompile Include="main.c" />

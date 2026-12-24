@@ -1,7 +1,11 @@
 <Solution>
   <Configurations>
+    <Platform Name="Any CPU" />
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Huffman Compressor Project/Huffman Compressor Project.vcxproj" />
+  <Project Path="../../../Huffman-WinForms/Huffman-WinForms/Huffman.vcxproj" Id="74291b55-2ec4-4178-a520-1b074964ad1d">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="Huffman Compressor Project/GUI/GUI.csproj" />
 </Solution>

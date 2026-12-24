@@ -1,114 +1,40 @@
 #ifndef HUFFMAN_H
 #define HUFFMAN_H
-
-#include <stddef.h>
+// Huffman compressor. Start with main(), then follow compress() or decompress().
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <stdint.h>
 
 #define SYMBOLS 256
-#define HEAP_CAPACITY SYMBOLS
+#define MAX_ROUNDS 5
+#define LIMIT (64u * 1024u * 1024u)
+#define PATH_SIZE 4096
 
+typedef struct {
+    int byte, left, right;        // -1 in byte means a parent
+    unsigned freq;
+} Node;
 
-typedef struct huffmanNode
-{
-    int byte;
-    uint64_t freq;
-    unsigned order;
-
-    struct huffmanNode* left;
-    struct huffmanNode* right;
-
-} HuffmanNode;
-
-
-typedef struct
-{
-    HuffmanNode* nodes[HEAP_CAPACITY];
-    int size;
-
-} MinHeap;
-
-
-typedef struct
-{
-    HuffmanNode nodes[2 * SYMBOLS - 1];
-    unsigned used;
-
-} TreeArena;
-
-// Frequency Table Function
-void buildFrequencyTable(
-    const unsigned char* data,
-    size_t size,
-    uint64_t freq[SYMBOLS]
-);
-
-
-// Min Heap Functions
-
-void swap(HuffmanNode** a, HuffmanNode** b);
-
-void heapifyUp(MinHeap* heap, int index);
-
-void heapifyDown(MinHeap* heap, int index);
-
-void insertHeap(MinHeap* heap, HuffmanNode* node);
-
-HuffmanNode* removeMin(MinHeap* heap);
-
-int isHeapEmpty(const MinHeap* heap);
-
-
-// Create Huffman Node
-
-HuffmanNode* createNode(
-    TreeArena* arena,
-    int byte,
-    uint64_t freq,
-    HuffmanNode* left,
-    HuffmanNode* right
-);
-
-
-// Build Min Heap
-
-void buildHeapFromFreq(
-    const uint64_t freq[SYMBOLS],
-    MinHeap* heap,
-    TreeArena* arena
-);
-
-
-// Build Huffman Tree
-
-HuffmanNode* buildHuffmanTree(
-    MinHeap* heap,
-    TreeArena* arena
-);
-
-
-// Generate Huffman Codes
-
-void generateHuffmanCodes(
-    HuffmanNode* root,
-    char* path,
-    unsigned depth,
-    char codes[SYMBOLS][SYMBOLS]
-);
-
-// Compression Round Information
-
-typedef struct
-{
-    uint64_t freq[SYMBOLS];
-
-    uint64_t original;
-
-    uint64_t bits;
-
-    uint64_t packed;
-
-    unsigned long checksum;
-
+typedef struct {
+    unsigned freq[SYMBOLS];
+    unsigned size, bits, checksum;
 } Round;
 
+
+extern Node tree[2 * SYMBOLS - 1];
+extern char codes[SYMBOLS][SYMBOLS];
+extern unsigned char *data;
+extern unsigned size, chunk;
+extern Round steps[MAX_ROUNDS];
+extern int rounds;
+int buildTree(Round *r);
+unsigned checksum(void);
+void prepare(Round *r);
+void preview(void);
+int compress(int limit);
+int decompress(int remaining);
+int readFile(const char *name);
+int process(char mode, const char *input, const char *folder, int limit);
 #endif
