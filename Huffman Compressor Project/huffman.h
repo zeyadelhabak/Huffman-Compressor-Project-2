@@ -1,76 +1,40 @@
 #ifndef HUFFMAN_H
 #define HUFFMAN_H
 
-#include <stddef.h>
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <stdint.h>
 
 #define SYMBOLS 256
-#define HEAP_CAPACITY SYMBOLS
+#define MAX_ROUNDS 5
+#define LIMIT (64u * 1024u * 1024u)
+#define PATH_SIZE 4096
 
-typedef struct huffmanNode
-{
-    int byte;
-    uint64_t freq;
-    unsigned order;
+typedef struct {
+    int byte, left, right;      
+    unsigned freq;
+} Node;
 
-    struct huffmanNode* left;
-    struct huffmanNode* right;
-
-} HuffmanNode;
-
-typedef struct
-{
-    HuffmanNode* nodes[HEAP_CAPACITY];
-    int size;
-
-} MinHeap;
-
-typedef struct
-{
-    HuffmanNode nodes[2 * SYMBOLS - 1];
-    unsigned used;
-
-} TreeArena;
-
-typedef struct
-{
-    uint64_t freq[SYMBOLS];
-    uint64_t original;
-    uint64_t bits;
-    uint64_t packed;
-    unsigned long checksum;
-
+typedef struct {
+    unsigned freq[SYMBOLS];
+    unsigned size, bits, checksum;
 } Round;
 
 
-void buildFrequencyTable(const unsigned char* data, size_t size,
-    uint64_t freq[SYMBOLS]);
-
-void swap(HuffmanNode** a, HuffmanNode** b);
-
-void heapifyUp(MinHeap* heap, int index);
-
-void heapifyDown(MinHeap* heap, int index);
-
-void insertHeap(MinHeap* heap, HuffmanNode* node);
-
-HuffmanNode* removeMin(MinHeap* heap);
-
-int isHeapEmpty(const MinHeap* heap);
-
-
-HuffmanNode* createNode(TreeArena* arena, int byte, uint64_t freq,
-    HuffmanNode* left, HuffmanNode* right);
-
-void buildHeapFromFreq(const uint64_t freq[SYMBOLS],
-    MinHeap* heap, TreeArena* arena);
-
-HuffmanNode* buildHuffmanTree(MinHeap* heap, TreeArena* arena);
-
-void generateHuffmanCodes(HuffmanNode* root, char* path,
-    unsigned depth, char codes[SYMBOLS][SYMBOLS]);
-
-unsigned char* decodeHuffman(const unsigned char* packedData,
-    size_t packedSize, const Round* info);
-
+extern Node tree[2 * SYMBOLS - 1];
+extern char codes[SYMBOLS][SYMBOLS];
+extern unsigned char *data;
+extern unsigned size, chunk;
+extern Round steps[MAX_ROUNDS];
+extern int rounds;
+int buildTree(Round *r);
+unsigned checksum(void);
+void prepare(Round *r);
+void preview(void);
+int compress(int limit);
+int decompress(int remaining);
+int readFile(const char *name);
+int process(char mode, const char *input, const char *folder, int limit);
 #endif
