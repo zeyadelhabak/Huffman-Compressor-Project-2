@@ -7,7 +7,6 @@
 #define SYMBOLS 256
 #define HEAP_CAPACITY SYMBOLS
 
-
 typedef struct huffmanNode
 {
     int byte;
@@ -19,14 +18,12 @@ typedef struct huffmanNode
 
 } HuffmanNode;
 
-
 typedef struct
 {
     HuffmanNode* nodes[HEAP_CAPACITY];
     int size;
 
 } MinHeap;
-
 
 typedef struct
 {
@@ -35,15 +32,19 @@ typedef struct
 
 } TreeArena;
 
-// Frequency Table Function
-void buildFrequencyTable(
-    const unsigned char* data,
-    size_t size,
-    uint64_t freq[SYMBOLS]
-);
+typedef struct
+{
+    uint64_t freq[SYMBOLS];
+    uint64_t original;
+    uint64_t bits;
+    uint64_t packed;
+    unsigned long checksum;
+
+} Round;
 
 
-// Min Heap Functions
+void buildFrequencyTable(const unsigned char* data, size_t size,
+    uint64_t freq[SYMBOLS]);
 
 void swap(HuffmanNode** a, HuffmanNode** b);
 
@@ -58,57 +59,18 @@ HuffmanNode* removeMin(MinHeap* heap);
 int isHeapEmpty(const MinHeap* heap);
 
 
-// Create Huffman Node
+HuffmanNode* createNode(TreeArena* arena, int byte, uint64_t freq,
+    HuffmanNode* left, HuffmanNode* right);
 
-HuffmanNode* createNode(
-    TreeArena* arena,
-    int byte,
-    uint64_t freq,
-    HuffmanNode* left,
-    HuffmanNode* right
-);
+void buildHeapFromFreq(const uint64_t freq[SYMBOLS],
+    MinHeap* heap, TreeArena* arena);
 
+HuffmanNode* buildHuffmanTree(MinHeap* heap, TreeArena* arena);
 
-// Build Min Heap
+void generateHuffmanCodes(HuffmanNode* root, char* path,
+    unsigned depth, char codes[SYMBOLS][SYMBOLS]);
 
-void buildHeapFromFreq(
-    const uint64_t freq[SYMBOLS],
-    MinHeap* heap,
-    TreeArena* arena
-);
-
-
-// Build Huffman Tree
-
-HuffmanNode* buildHuffmanTree(
-    MinHeap* heap,
-    TreeArena* arena
-);
-
-
-// Generate Huffman Codes
-
-void generateHuffmanCodes(
-    HuffmanNode* root,
-    char* path,
-    unsigned depth,
-    char codes[SYMBOLS][SYMBOLS]
-);
-
-// Compression Round Information
-
-typedef struct
-{
-    uint64_t freq[SYMBOLS];
-
-    uint64_t original;
-
-    uint64_t bits;
-
-    uint64_t packed;
-
-    unsigned long checksum;
-
-} Round;
+unsigned char* decodeHuffman(const unsigned char* packedData,
+    size_t packedSize, const Round* info);
 
 #endif

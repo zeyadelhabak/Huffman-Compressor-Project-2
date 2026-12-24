@@ -4,6 +4,12 @@
 static int menu(void)
 {
     char answer[16], name[PATH_SIZE], folder[PATH_SIZE];
+#include "huffman.h"
+
+// 8. Both the menu and the GUI use process().
+static int menu(void)
+{
+    char answer[16], name[PATH_SIZE], folder[PATH_SIZE];
     puts("1. Preview sample\n2. Compress\n3. Recursive compression\n4. Decompress\n5. Exit");
     printf("Choice [1]: ");
     if (!fgets(answer, sizeof(answer), stdin) || answer[0] == '1' || answer[0] == '\n') {
